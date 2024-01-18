@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>letters: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/morphkurt/letters-and-numbers/letters/letters.go (94.1%)</option>
+				
+				<option value="file1">github.com/morphkurt/letters-and-numbers/main.go (0.0%)</option>
+				
+				<option value="file2">github.com/morphkurt/letters-and-numbers/numbers/numbers.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package letters
+
+import (
+        "fmt"
+        "os"
+        "sort"
+        "strings"
+)
+
+func readFile(f string) string <span class="cov8" title="1">{
+        b, err := os.ReadFile(f) // just pass the file name
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Print(err)
+        }</span>
+        <span class="cov8" title="1">str := string(b) // convert content to a 'string'
+        return str</span>
+}
+
+func FindWord(word, f string) []string <span class="cov8" title="1">{
+        out := []string{}
+        result := []string{}
+        s := readFile(f)
+        lines := strings.Split(s, "\r\n")
+        for _, w := range lines </span><span class="cov8" title="1">{
+                m := copyMap(word)
+                notFound := false
+                for _, c := range w </span><span class="cov8" title="1">{
+                        if v, ok := m[c]; ok </span><span class="cov8" title="1">{
+                                if v == 0 </span><span class="cov8" title="1">{
+                                        notFound = true
+                                        break</span>
+                                } else<span class="cov8" title="1"> {
+                                        m[c] = m[c] - 1
+                                }</span>
+                        } else<span class="cov8" title="1"> {
+                                notFound = true
+                                break</span>
+                        }
+                }
+                <span class="cov8" title="1">if !notFound </span><span class="cov8" title="1">{
+                        out = append(out, w)
+                }</span>
+        }
+        <span class="cov8" title="1">sort.Slice(out, func(i, j int) bool </span><span class="cov8" title="1">{
+                return len(out[i]) &gt; len(out[j])
+        }</span>)
+        <span class="cov8" title="1">for _, w := range out </span><span class="cov8" title="1">{
+                if len(w) &gt;= len(out[0]) </span><span class="cov8" title="1">{
+                        result = append(result, w)
+                }</span>
+        }
+        <span class="cov8" title="1">return result</span>
+}
+
+func copyMap(word string) map[rune]int <span class="cov8" title="1">{
+        m := map[rune]int{}
+        for _, c := range word </span><span class="cov8" title="1">{
+                if v, ok := m[c]; ok </span><span class="cov0" title="0">{
+                        m[c] = v + 1
+                }</span> else<span class="cov8" title="1"> {
+                        m[c] = 1
+                }</span>
+        }
+        <span class="cov8" title="1">return m</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package main
+
+import (
+        "fmt"
+        "os"
+        "strconv"
+        "strings"
+
+        "github.com/morphkurt/letters-and-numbers/letters"
+        "github.com/morphkurt/letters-and-numbers/numbers"
+)
+
+var usage = `NAME:
+        Countdown - Solve the countdown puzzle
+         
+USAGE:
+        countdown -l abcdefgh words/words.txt
+        countdown -n 1,2,3,4,5,6 356`
+
+func main() <span class="cov0" title="0">{
+        argsWithoutProg := os.Args[1:]
+        if len(argsWithoutProg) == 0 </span><span class="cov0" title="0">{
+                fmt.Println(usage)
+                os.Exit(1)
+        }</span>
+        <span class="cov0" title="0">key := argsWithoutProg[0]
+        if key == "-l" </span><span class="cov0" title="0">{
+                word := argsWithoutProg[1]
+                f := argsWithoutProg[2]
+                list := letters.FindWord(word, f)
+                if len(list) &gt; 0 </span><span class="cov0" title="0">{
+                        fmt.Printf("Found %d words with %d letters of length\r\n", len(list), len(list[0]))
+                        for i, v := range list </span><span class="cov0" title="0">{
+                                fmt.Printf("%d: %s\r\n", i+1, v)
+                        }</span>
+                } else<span class="cov0" title="0"> {
+                        fmt.Printf("No words found")
+                }</span>
+        } else<span class="cov0" title="0"> if key == "-n" </span><span class="cov0" title="0">{
+                bricksValues := argsWithoutProg[1]
+                numValue := strings.Split(bricksValues, ",")
+                targetVal := argsWithoutProg[2]
+                target, e := strconv.Atoi(targetVal)
+                if e != nil </span><span class="cov0" title="0">{
+                        fmt.Println(usage)
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">nums := []int{}
+                for _, v := range numValue </span><span class="cov0" title="0">{
+                        n, e := strconv.Atoi(v)
+                        if e != nil </span><span class="cov0" title="0">{
+                                fmt.Println(usage)
+                                os.Exit(1)
+                        }</span>
+                        <span class="cov0" title="0">nums = append(nums, n)</span>
+                }
+                <span class="cov0" title="0">r, p := numbers.Solve(nums, target)
+                if r == target </span><span class="cov0" title="0">{
+                        fmt.Printf("Target %d reached with the solve %s\n", r, p)
+                }</span> else<span class="cov0" title="0"> {
+                        fmt.Printf("Target %d not reached, but closest is %d with the solve %s\n", target, r, p)
+                }</span>
+        } else<span class="cov0" title="0"> {
+                fmt.Println(usage)
+                os.Exit(1)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package numbers
+
+import (
+        "container/heap"
+        "math"
+        "slices"
+        "strconv"
+)
+
+type Node struct {
+        value   int
+        target  int
+        path    string
+        visited []int
+}
+
+type queue []Node
+
+func (h queue) Len() int <span class="cov8" title="1">{ return len(h) }</span>
+func (h queue) Less(i, j int) bool <span class="cov8" title="1">{
+        if math.Abs(float64(h[i].value-h[i].target)) == math.Abs(float64(h[j].value-h[j].target)) </span><span class="cov8" title="1">{
+                return len(h[i].visited) &lt; len(h[j].visited)
+        }</span> else<span class="cov8" title="1"> {
+                return math.Abs(float64(h[i].value-h[i].target)) &lt; math.Abs(float64(h[j].value-h[j].target))
+        }</span>
+}
+func (h queue) Swap(i, j int) <span class="cov8" title="1">{ h[i], h[j] = h[j], h[i] }</span>
+
+func (h *queue) Push(x interface{}) <span class="cov8" title="1">{
+        // Push and Pop use pointer receivers because they modify the slice's length,
+        // not just its contents.
+        *h = append(*h, x.(Node))
+}</span>
+
+func (h *queue) Pop() interface{} <span class="cov8" title="1">{
+
+        old := *h
+        n := len(old)
+        x := old[n-1]
+        *h = old[0 : n-1]
+        return x
+}</span>
+
+var op = []func(int, int) (int, rune){add, subtract, divide, multiply}
+
+func Solve(c []int, s int) (int, string) <span class="cov8" title="1">{
+        h := &amp;queue{}
+        heap.Init(h)
+        closestValue := math.MaxInt
+        finalValue := 0
+        path := ""
+        toBeVisited := nextNumIndex(c, []int{})
+        for _, v := range toBeVisited </span><span class="cov8" title="1">{
+                heap.Push(h, Node{value: c[v], target: s, path: strconv.Itoa(c[v]), visited: []int{v}})
+        }</span>
+        <span class="cov8" title="1">for h.Len() &gt; 0 </span><span class="cov8" title="1">{
+                n := heap.Pop(h).(Node)
+                if n.value == s </span><span class="cov8" title="1">{
+                        path = n.path
+                        finalValue = n.value
+                        break</span>
+                }
+                <span class="cov8" title="1">if closestValue &gt;= int(math.Abs(float64(n.value-s))) </span><span class="cov8" title="1">{
+                        closestValue = int(math.Abs(float64(n.value - s)))
+                        path = n.path
+                        finalValue = n.value
+                }</span>
+                <span class="cov8" title="1">if len(n.visited) == len(c) </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">toBeVisited := nextNumIndex(c, n.visited)
+                for _, v := range toBeVisited </span><span class="cov8" title="1">{
+                        for _, o := range op </span><span class="cov8" title="1">{
+                                nextVal, p := o(n.value, c[v])
+                                visitedPath := n.path
+                                if nextVal != 0 </span><span class="cov8" title="1">{
+                                        visitedPath += string(p) + strconv.Itoa(c[v])
+                                }</span>
+                                <span class="cov8" title="1">visited := []int{v}
+                                visited = append(visited, n.visited...)
+                                heap.Push(h, Node{value: nextVal, target: s, path: visitedPath, visited: visited})</span>
+                        }
+                }
+        }
+        <span class="cov8" title="1">return finalValue, path</span>
+}
+
+func nextNumIndex(c []int, visitedIndex []int) (nonVisited []int) <span class="cov8" title="1">{
+        nonVisited = []int{}
+        for i := 0; i &lt; len(c); i++ </span><span class="cov8" title="1">{
+                if !slices.Contains(visitedIndex, i) </span><span class="cov8" title="1">{
+                        nonVisited = append(nonVisited, i)
+                }</span>
+        }
+        <span class="cov8" title="1">return nonVisited</span>
+}
+
+func add(a, b int) (int, rune) <span class="cov8" title="1">{
+        return a + b, '+'
+}</span>
+
+func subtract(a, b int) (int, rune) <span class="cov8" title="1">{
+        return a - b, '-'
+}</span>
+
+func multiply(a, b int) (int, rune) <span class="cov8" title="1">{
+        return a * b, '*'
+}</span>
+
+func divide(a, b int) (int, rune) <span class="cov8" title="1">{
+        if a%b == 0 </span><span class="cov8" title="1">{
+                return a / b, '/'
+        }</span>
+        <span class="cov8" title="1">return 0, '/'</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
