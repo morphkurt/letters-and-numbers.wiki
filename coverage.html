@@ -55,9 +55,9 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/morphkurt/letters-and-numbers/letters/letters.go (94.1%)</option>
+				<option value="file0">github.com/morphkurt/letters-and-numbers/letters/letters.go (100.0%)</option>
 				
-				<option value="file1">github.com/morphkurt/letters-and-numbers/main.go (0.0%)</option>
+				<option value="file1">github.com/morphkurt/letters-and-numbers/main.go (75.6%)</option>
 				
 				<option value="file2">github.com/morphkurt/letters-and-numbers/numbers/numbers.go (100.0%)</option>
 				
@@ -76,26 +76,29 @@
 		<pre class="file" id="file0" style="display: none">package letters
 
 import (
-        "fmt"
+        "errors"
         "os"
         "sort"
         "strings"
 )
 
-func readFile(f string) string <span class="cov8" title="1">{
+func readFile(f string) (string, error) <span class="cov8" title="1">{
         b, err := os.ReadFile(f) // just pass the file name
-        if err != nil </span><span class="cov0" title="0">{
-                fmt.Print(err)
+        if err != nil </span><span class="cov8" title="1">{
+                return "", err
         }</span>
         <span class="cov8" title="1">str := string(b) // convert content to a 'string'
-        return str</span>
+        return str, nil</span>
 }
 
-func FindWord(word, f string) []string <span class="cov8" title="1">{
+func FindWord(word, f string) ([]string, error) <span class="cov8" title="1">{
         out := []string{}
         result := []string{}
-        s := readFile(f)
-        lines := strings.Split(s, "\r\n")
+        s, err := readFile(f)
+        if err != nil </span><span class="cov8" title="1">{
+                return out, errors.New("dictonoary file doesn't exists")
+        }</span>
+        <span class="cov8" title="1">lines := strings.Split(s, "\r\n")
         for _, w := range lines </span><span class="cov8" title="1">{
                 m := copyMap(word)
                 notFound := false
@@ -124,13 +127,13 @@ func FindWord(word, f string) []string <span class="cov8" title="1">{
                         result = append(result, w)
                 }</span>
         }
-        <span class="cov8" title="1">return result</span>
+        <span class="cov8" title="1">return result, nil</span>
 }
 
 func copyMap(word string) map[rune]int <span class="cov8" title="1">{
         m := map[rune]int{}
         for _, c := range word </span><span class="cov8" title="1">{
-                if v, ok := m[c]; ok </span><span class="cov0" title="0">{
+                if v, ok := m[c]; ok </span><span class="cov8" title="1">{
                         m[c] = v + 1
                 }</span> else<span class="cov8" title="1"> {
                         m[c] = 1
@@ -160,52 +163,65 @@ USAGE:
         countdown -n 1,2,3,4,5,6 356`
 
 func main() <span class="cov0" title="0">{
-        argsWithoutProg := os.Args[1:]
-        if len(argsWithoutProg) == 0 </span><span class="cov0" title="0">{
-                fmt.Println(usage)
-                os.Exit(1)
+        s, r := run(os.Args)
+        if r == 1 </span><span class="cov0" title="0">{
+                fmt.Print(s)
+                os.Exit(r)
+        }</span> else<span class="cov0" title="0"> {
+                fmt.Print(s)
+                os.Exit(r)
         }</span>
-        <span class="cov0" title="0">key := argsWithoutProg[0]
-        if key == "-l" </span><span class="cov0" title="0">{
+}
+
+func run(args []string) (string, int) <span class="cov8" title="1">{
+        argsWithoutProg := args[1:]
+        if len(argsWithoutProg) == 0 </span><span class="cov8" title="1">{
+                return usage, 1
+        }</span>
+        <span class="cov8" title="1">key := argsWithoutProg[0]
+        if key == "-l" </span><span class="cov8" title="1">{
                 word := argsWithoutProg[1]
                 f := argsWithoutProg[2]
-                list := letters.FindWord(word, f)
-                if len(list) &gt; 0 </span><span class="cov0" title="0">{
-                        fmt.Printf("Found %d words with %d letters of length\r\n", len(list), len(list[0]))
-                        for i, v := range list </span><span class="cov0" title="0">{
-                                fmt.Printf("%d: %s\r\n", i+1, v)
-                        }</span>
-                } else<span class="cov0" title="0"> {
-                        fmt.Printf("No words found")
+                list, e := letters.FindWord(word, f)
+                if e != nil </span><span class="cov0" title="0">{
+                        return "dictionary file doesn't exist", 1
                 }</span>
-        } else<span class="cov0" title="0"> if key == "-n" </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if len(list) &gt; 0 </span><span class="cov8" title="1">{
+                        r := []string{}
+                        r = append(r, fmt.Sprintf("Found %d words with %d letters of length\r\n", len(list), len(list[0])))
+                        for i, v := range list </span><span class="cov8" title="1">{
+                                r = append(r, fmt.Sprintf("%d: %s\r\n", i+1, v))
+                        }</span>
+                        <span class="cov8" title="1">return strings.Join(r, "\n"), 0</span>
+
+                } else<span class="cov0" title="0"> {
+                        return "No words found", 0
+                }</span>
+        } else<span class="cov8" title="1"> if key == "-n" </span><span class="cov8" title="1">{
                 bricksValues := argsWithoutProg[1]
                 numValue := strings.Split(bricksValues, ",")
                 targetVal := argsWithoutProg[2]
                 target, e := strconv.Atoi(targetVal)
                 if e != nil </span><span class="cov0" title="0">{
-                        fmt.Println(usage)
-                        os.Exit(1)
+                        return usage, 1
                 }</span>
-                <span class="cov0" title="0">nums := []int{}
-                for _, v := range numValue </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">nums := []int{}
+                for _, v := range numValue </span><span class="cov8" title="1">{
                         n, e := strconv.Atoi(v)
                         if e != nil </span><span class="cov0" title="0">{
-                                fmt.Println(usage)
-                                os.Exit(1)
+                                return usage, 1
                         }</span>
-                        <span class="cov0" title="0">nums = append(nums, n)</span>
+                        <span class="cov8" title="1">nums = append(nums, n)</span>
                 }
-                <span class="cov0" title="0">r, p := numbers.Solve(nums, target)
-                if r == target </span><span class="cov0" title="0">{
-                        fmt.Printf("Target %d reached with the solve %s\n", r, p)
-                }</span> else<span class="cov0" title="0"> {
-                        fmt.Printf("Target %d not reached, but closest is %d with the solve %s\n", target, r, p)
+                <span class="cov8" title="1">r, p := numbers.Solve(nums, target)
+                if r == target </span><span class="cov8" title="1">{
+                        return fmt.Sprintf("Target %d reached with the solve %s\n", r, p), 0
+                }</span> else<span class="cov8" title="1"> {
+                        return fmt.Sprintf("Target %d not reached, but closest is %d with the solve %s\n", target, r, p), 0
                 }</span>
-        } else<span class="cov0" title="0"> {
-                fmt.Println(usage)
-                os.Exit(1)
-        }</span>
+        }
+        <span class="cov8" title="1">return usage, 1</span>
+
 }
 </pre>
 		
